@@ -4,7 +4,7 @@ on:
   push:
     tags: ['v*']
     branches: [main]
-    paths: ['.github/release-version']
+    paths: ['.github/release-version', '.github/workflows/release.yml']
   workflow_dispatch:
     inputs:
       tag:
@@ -132,16 +132,23 @@ jobs:
           spec=(-project mobile/ios/TongxiMeeting.xcodeproj -scheme TongxiMeeting -configuration Release)
           xcodebuild -version
           xcodebuild "${spec[@]}" -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/simulator" CODE_SIGNING_ALLOWED=NO build
+            -derivedDataPath "$RUNNER_TEMP/simulator" build
           sim="$RUNNER_TEMP/simulator/Build/Products/Release-iphonesimulator/TongxiMeeting.app"
           [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$sim/Info.plist") == iPhoneSimulator ]]
+          device_id=$(xcrun simctl list devices available -j | jq -r '[.devices[] | .[] | select(.name | startswith("iPhone"))][0].udid // empty')
+          [[ -n "$device_id" ]]
+          xcrun simctl bootstatus "$device_id" -b
+          xcrun simctl install "$device_id" "$sim"
+          xcrun simctl launch "$device_id" org.tongxi.meeting
+          xcrun simctl terminate "$device_id" org.tongxi.meeting
+          xcrun simctl shutdown "$device_id"
           ditto -c -k --keepParent "$sim" "$out/Tongxi-Meeting-$TAG-iOS-Simulator.zip"
 
           xcodebuild "${spec[@]}" -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           app="$RUNNER_TEMP/device/Build/Products/Release-iphoneos/TongxiMeeting.app"
           [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist") == iPhoneOS ]]
-          xcrun lipo -verify_arch arm64 "$app/TongxiMeeting"
+          xcrun lipo "$app/TongxiMeeting" -verify_arch arm64
           [[ ! -e "$app/embedded.mobileprovision" ]]
           if codesign --display "$app/TongxiMeeting" 2>/dev/null; then
             codesign --remove-signature "$app/TongxiMeeting"
