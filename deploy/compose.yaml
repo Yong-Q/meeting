@@ -1,0 +1,49 @@
+name: meeting
+services:
+  app:
+    image: local/meeting-app:1.2
+    build:
+      context: ..
+      dockerfile: deploy/App.Dockerfile
+    network_mode: host
+    environment:
+      HOST: 127.0.0.1
+      PORT: "8090"
+      WEB_DIST: /app/web/dist
+      DATA_DIR: /app/data
+      LIVEKIT_URL: wss://${RTC_DOMAIN:?run configure.py}
+      LIVEKIT_API_URL: http://127.0.0.1:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?run configure.py}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?run configure.py}
+      CREATE_ROOM_KEY: ${CREATE_ROOM_KEY:?run configure.py}
+    volumes:
+      - meeting-data:/app/data
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/api/health').then(r=>process.exit(r.ok ? 0 : 1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+  media:
+    image: livekit/livekit-server:v1.14.0
+    network_mode: host
+    user: "0:0"
+    volumes:
+      - ./instance/livekit.yaml:/etc/livekit.yaml:ro,Z
+    command: ["--config", "/etc/livekit.yaml"]
+    restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+  edge:
+    image: haproxy:3.2-alpine
+    network_mode: host
+    user: "0:0"
+    volumes:
+      - ./instance/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,Z
+      - ./instance/tls:/etc/meeting/tls:ro,Z
+    restart: unless-stopped
+volumes:
+  meeting-data:

@@ -1,0 +1,125 @@
+{
+  "participants": 50,
+  "stages": [
+    {
+      "name": "register",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 3039,
+      "p50_ms": 1661,
+      "p95_ms": 2796,
+      "max_ms": 3004,
+      "errors": {}
+    },
+    {
+      "name": "logout",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 58,
+      "p50_ms": 33,
+      "p95_ms": 48,
+      "max_ms": 50,
+      "errors": {}
+    },
+    {
+      "name": "login",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 2867,
+      "p50_ms": 1496,
+      "p95_ms": 2660,
+      "max_ms": 2861,
+      "errors": {}
+    },
+    {
+      "name": "me",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 18,
+      "p50_ms": 9,
+      "p95_ms": 10,
+      "max_ms": 11,
+      "errors": {}
+    },
+    {
+      "name": "join",
+      "requests": 49,
+      "failures": 0,
+      "elapsed_ms": 47,
+      "p50_ms": 25,
+      "p95_ms": 39,
+      "max_ms": 41,
+      "errors": {}
+    },
+    {
+      "name": "chat",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 45,
+      "p50_ms": 23,
+      "p95_ms": 37,
+      "max_ms": 38,
+      "errors": {}
+    },
+    {
+      "name": "read-state",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 18,
+      "p50_ms": 9,
+      "p95_ms": 12,
+      "max_ms": 12,
+      "errors": {}
+    },
+    {
+      "name": "raise-hand",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 48,
+      "p50_ms": 25,
+      "p95_ms": 41,
+      "max_ms": 43,
+      "errors": {}
+    },
+    {
+      "name": "ask-question",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 53,
+      "p50_ms": 27,
+      "p95_ms": 45,
+      "max_ms": 47,
+      "errors": {}
+    },
+    {
+      "name": "upload-1-MiB",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 185,
+      "p50_ms": 134,
+      "p95_ms": 151,
+      "max_ms": 152,
+      "errors": {}
+    },
+    {
+      "name": "download-peer-1-MiB",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 237,
+      "p50_ms": 148,
+      "p95_ms": 225,
+      "max_ms": 232,
+      "errors": {}
+    },
+    {
+      "name": "logout-after-room",
+      "requests": 50,
+      "failures": 0,
+      "elapsed_ms": 50,
+      "p50_ms": 27,
+      "p95_ms": 44,
+      "max_ms": 45,
+      "errors": {}
+    }
+  ]
+}

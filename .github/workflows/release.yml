@@ -1,0 +1,209 @@
+name: Publish Tongxi Meeting
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '已存在的版本标签，例如 v1.2.1'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-tongxi-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      commit: ${{ steps.resolve.outputs.commit }}
+      tag_object: ${{ steps.resolve.outputs.tag_object }}
+    steps:
+      - name: Resolve the exact existing tag
+        id: resolve
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9]+([.-][A-Za-z0-9]+)*)?$ ]] || {
+            echo "Expected vMAJOR.MINOR.PATCH with an optional prerelease suffix." >&2
+            exit 1
+          }
+          api="repos/$GITHUB_REPOSITORY/git"
+          ref=$(gh api "$api/ref/tags/$TAG" --jq '.object')
+          tag_object=$(jq -r '.sha' <<<"$ref")
+          while [[ $(jq -r '.type' <<<"$ref") == tag ]]; do
+            ref=$(gh api "$api/tags/$(jq -r '.sha' <<<"$ref")" --jq '.object')
+          done
+          [[ $(jq -r '.type' <<<"$ref") == commit ]]
+          commit=$(jq -r '.sha' <<<"$ref")
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          printf 'tag=%s\ncommit=%s\ntag_object=%s\n' "$TAG" "$commit" "$tag_object" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+          persist-credentials: false
+      - name: Build Windows installer and collect tagged distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/packages"
+          mkdir -p "$out"
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis 7zip
+          # Build in a fresh tree even when a checkout contains an older installer.
+          mkdir -p "$RUNNER_TEMP/windows"
+          cp -R desktop "$RUNNER_TEMP/windows/desktop"
+          cp LICENSE "$RUNNER_TEMP/windows/"
+          python3 "$RUNNER_TEMP/windows/desktop/build-windows.py"
+          installers=("$RUNNER_TEMP"/windows/release/*-win-x64-Setup.exe)
+          [[ ${#installers[@]} == 1 && -s "${installers[0]}" ]]
+          installer="${installers[0]}"
+          # Ubuntu's full 7z executable includes the NSIS handler.
+          sevenzip=$(command -v 7zz || command -v 7z)
+          "$sevenzip" t "$installer"
+          verify="$RUNNER_TEMP/windows-installer-check"
+          "$sevenzip" x -y "-o$verify" "$installer" Tongxi.exe resources/app/main.cjs
+          file "$verify/Tongxi.exe" | grep -E 'PE32\+.*x86-64'
+          cmp desktop/main.cjs "$verify/resources/app/main.cjs"
+          cp "$installer" "$out/"
+
+          server="release/Tongxi-Meeting-${TAG#v}-server.tar.gz"
+          stress='release/Tongxi-Meeting-50人压力测试.tar.gz'
+          git ls-files --error-unmatch -- "$server" "$stress" >/dev/null
+          gzip -t "$server" "$stress"
+          cp "$server" "$out/"
+          cp "$stress" "$out/Tongxi-Meeting-$TAG-stress-test.tar.gz"
+
+          mapfile -t apks < <(git ls-files -- 'release/*.apk' | sort -V)
+          (( ${#apks[@]} > 0 ))
+          apk="${apks[-1]}"
+          unzip -tq "$apk"
+          cp "$apk" "$out/"
+          cp LICENSE "$out/LICENSE-PolyForm-Noncommercial-1.0.0.txt"
+          cp 'release/多端使用说明.md' "$out/Tongxi-Meeting-$TAG-User-Guide.md"
+          git archive --format=zip --output="$out/Tongxi-Meeting-$TAG-iOS-Xcode.zip" HEAD mobile/ios LICENSE
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linux-distributions
+          path: ${{ runner.temp }}/packages/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  ios:
+    needs: version
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+          persist-credentials: false
+      - name: Build simulator and unsigned device applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/packages"
+          mkdir -p "$out" "$RUNNER_TEMP/iphone/Payload"
+          spec=(-project mobile/ios/TongxiMeeting.xcodeproj -scheme TongxiMeeting -configuration Release)
+          xcodebuild -version
+          xcodebuild "${spec[@]}" -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/simulator" CODE_SIGNING_ALLOWED=NO build
+          sim="$RUNNER_TEMP/simulator/Build/Products/Release-iphonesimulator/TongxiMeeting.app"
+          [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$sim/Info.plist") == iPhoneSimulator ]]
+          ditto -c -k --keepParent "$sim" "$out/Tongxi-Meeting-$TAG-iOS-Simulator.zip"
+
+          xcodebuild "${spec[@]}" -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          app="$RUNNER_TEMP/device/Build/Products/Release-iphoneos/TongxiMeeting.app"
+          [[ $(/usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms:0' "$app/Info.plist") == iPhoneOS ]]
+          xcrun lipo -verify_arch arm64 "$app/TongxiMeeting"
+          [[ ! -e "$app/embedded.mobileprovision" ]]
+          if codesign --display "$app/TongxiMeeting" 2>/dev/null; then
+            codesign --remove-signature "$app/TongxiMeeting"
+          fi
+          ditto "$app" "$RUNNER_TEMP/iphone/Payload/TongxiMeeting.app"
+          (cd "$RUNNER_TEMP/iphone" && /usr/bin/zip -qry "$out/Tongxi-Meeting-$TAG-iOS-device-UNSIGNED-needs-signing.ipa" Payload)
+          for package in "$out"/*; do unzip -tq "$package"; done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ios-distributions
+          path: ${{ runner.temp }}/packages/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: [version, linux, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: '*-distributions'
+          merge-multiple: true
+          path: packages
+      - name: Publish to the verified tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          TAG_OBJECT: ${{ needs.version.outputs.tag_object }}
+        run: |
+          set -euo pipefail
+          [[ $(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha') == "$TAG_OBJECT" ]]
+          repo=(--repo "$GITHUB_REPOSITORY")
+          if ! gh release view "$TAG" "${repo[@]}" --json id >/dev/null 2>&1; then
+            cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          Windows 用户下载安装包，Android 用户下载 APK。服务端和媒体压力测试包可分别下载。
+          iOS 模拟器 ZIP 供 Mac 上的模拟器使用。设备 IPA 为未签名构建，真机安装前必须使用自己的 Apple 签名身份和描述文件完成签名。Xcode 工程和构建说明随附。
+          本项目采用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/) 非商业许可。许可全文与多端使用说明均随此版本提供。
+          NOTES
+            prerelease=()
+            if [[ "$TAG" == *-* ]]; then prerelease+=(--prerelease); fi
+            gh release create "$TAG" "${repo[@]}" --verify-tag --draft "${prerelease[@]}" \
+              --title "同席会议 $TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+          existing=$(gh release view "$TAG" "${repo[@]}" --json assets --jq '.assets[].name')
+          cd packages
+          for file in *; do
+            if grep -Fxq -- "$file" <<<"$existing"; then
+              # Retain an already published asset, including an independently distributed installer.
+              gh release download "$TAG" "${repo[@]}" --pattern "$file" --dir "$RUNNER_TEMP/retained"
+              cp "$RUNNER_TEMP/retained/$file" "$file"
+            else
+              gh release upload "$TAG" "${repo[@]}" "$file"
+            fi
+          done
+          manifest="SHA256SUMS-$TAG-release.txt"
+          LC_ALL=C sha256sum -- * > "$RUNNER_TEMP/$manifest"
+          if grep -Fxq -- "$manifest" <<<"$existing"; then
+            gh release download "$TAG" "${repo[@]}" --pattern "$manifest" --dir "$RUNNER_TEMP/retained"
+            cmp "$RUNNER_TEMP/$manifest" "$RUNNER_TEMP/retained/$manifest"
+          else
+            gh release upload "$TAG" "${repo[@]}" "$RUNNER_TEMP/$manifest"
+          fi
+          if [[ $(gh release view "$TAG" "${repo[@]}" --json isDraft --jq .isDraft) == true ]]; then
+            gh release edit "$TAG" "${repo[@]}" --draft=false
+          fi

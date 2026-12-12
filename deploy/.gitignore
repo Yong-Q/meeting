@@ -1,0 +1,6 @@
+.env
+instance/
+*.tar
+.ops-scratch/
+lan-certs/
+bench/node_modules/

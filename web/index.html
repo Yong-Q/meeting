@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#294e49" />
+    <link rel="manifest" href="/meeting.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/tongxi-180.png">
+    <meta name="apple-mobile-web-app-title" content="同席会议">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>同席会议</title>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>同席会议</div>
+      <div class="mast-tools"><time id="clock"></time><button id="accountMenu" hidden aria-haspopup="dialog"><span id="accountInitial"></span><span id="accountName"></span></button></div>
+    </header>
+    <main id="accountGate">
+      <div class="account-grid">
+        <section class="time-panel" aria-label="本地日期和时间">
+          <p id="authDate"></p>
+          <div class="dial" aria-hidden="true"><i id="hourHand"></i><i id="minuteHand"></i><b></b></div>
+          <div class="time-caption"><span>本地时间</span><time id="authTime"></time></div>
+        </section>
+        <section class="auth-card">
+          <p class="invite-hint" id="authInvite" hidden>你收到了一份会议邀请，登录后即可加入。</p>
+          <h1 id="authTitle">登录同席</h1>
+          <div class="auth-tabs" aria-label="账号操作"><button id="loginTab" aria-pressed="true">登录</button><button id="registerTab" aria-pressed="false">注册</button></div>
+          <form id="authForm">
+            <label>用户名<input id="authUsername" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32" placeholder="输入用户名"></label>
+            <label id="displayNameField" hidden>显示名称（选填）<input id="authDisplayName" name="displayName" autocomplete="nickname" maxlength="64" placeholder="其他参会人看到的名字"></label>
+            <div class="password-field"><label for="authPassword">密码</label><div class="field-action"><input id="authPassword" type="password" name="password" autocomplete="current-password" required><button type="button" data-reveal="authPassword" aria-pressed="false" aria-label="显示密码">显示</button></div></div>
+            <label id="confirmField" hidden>确认密码<input id="authConfirm" type="password" name="confirmation" autocomplete="new-password" placeholder="再次输入密码"></label>
+            <p id="authError" class="form-error" role="alert" hidden></p>
+            <button id="authSubmit" class="primary" type="submit">登录</button>
+            <details id="passwordHelp"><summary>忘记密码？</summary><p>请联系这台会议服务器的管理员，并提供用户名以重置密码。</p></details>
+          </form>
+        </section>
+      </div>
+    </main>
+    <dialog id="profileDialog">
+      <div class="dialog-head"><h2>账号设置</h2><button id="closeProfile" aria-label="关闭账号设置">关闭</button></div>
+      <p id="profileIdentity" class="profile-identity"></p>
+      <form id="changePasswordForm">
+        <input id="passwordUsername" name="username" autocomplete="username" hidden>
+        <label>当前密码<input id="currentPassword" type="password" name="current-password" autocomplete="current-password" required></label>
+        <label>新密码<input id="newPassword" type="password" name="new-password" autocomplete="new-password" required placeholder="至少 10 个字符"></label>
+        <label>确认新密码<input id="newPasswordConfirm" type="password" autocomplete="new-password" required></label>
+        <p id="profileError" class="form-error" role="alert" hidden></p>
+        <button class="primary" id="changePassword" type="submit">修改密码</button>
+      </form>
+      <button class="signout" id="logout">退出账号</button>
+    </dialog>
+    <main id="lobby" hidden>
+      <div class="lobby-title">
+        <p id="today"></p>
+        <h1>会议大厅</h1><button id="openRecords" type="button">我的会议记录</button>
+      </div>
+      <div class="lobby-grid">
+        <section class="card entry">
+          <div class="tabs">
+            <button id="createTab" aria-pressed="true">发起会议</button
+            ><button id="joinTab" aria-pressed="false">加入会议</button>
+          </div>
+          <form id="entryForm">
+            <label
+              >你的姓名<input
+                id="name"
+                required
+                maxlength="60"
+                autocomplete="nickname"
+                placeholder="会议中显示的姓名"
+            /></label>
+            <label id="titleLabel"
+              >会议主题<input
+                id="topic"
+                maxlength="100"
+                value="即时会议"
+                required
+            /></label>
+            <label id="inviteLabel" hidden
+              >邀请链接<input
+                id="inviteInput"
+                placeholder="粘贴主持人发送的完整链接"
+            /></label>
+            <details id="keyDetails">
+              <summary>创建密钥（如需）</summary>
+              <label
+                >服务器创建密钥<input
+                  id="createKey"
+                  type="password"
+                  autocomplete="off"
+              /></label>
+            </details>
+            <button id="enter" class="primary" type="submit">
+              创建并进入会议
+            </button>
+          </form>
+        </section>
+        <section class="card devices">
+          <h2>设备预览</h2>
+          <div class="preview">
+            <span id="avatar">我</span
+            ><video id="preview" autoplay playsinline muted hidden></video>
+          </div>
+          <div class="controls">
+            <button id="preMic" aria-pressed="false">麦克风关</button
+            ><button id="preCam" aria-pressed="false">摄像头关</button>
+          </div>
+        </section>
+      </div>
+      <section class="card schedule-card" id="schedules" aria-label="预约会议"></section>
+    </main>
+    <main id="meeting" hidden>
+      <header class="room-header">
+        <div>
+          <p id="connection" role="status">正在连接</p>
+          <h1 id="roomTitle"></h1>
+        </div>
+        <button id="invite">复制邀请链接</button>
+      </header>
+      <div class="room-grid">
+        <section class="stage">
+          <div id="gallery"></div>
+          <div id="pager" class="controls"></div>
+        </section>
+        <aside class="card side">
+          <nav class="tabs" id="sideTabs" aria-label="会议工具"></nav>
+          <div id="panel"></div>
+        </aside>
+      </div>
+      <footer class="dock">
+        <button id="mic">麦克风关</button><button id="camera">摄像头关</button
+        ><button id="share">共享屏幕</button
+        ><button id="raiseHand" aria-pressed="false">举手</button><button id="settings">音视频设备</button
+        ><button id="play" hidden>播放会议声音</button
+        ><button id="leave" class="danger">离开会议</button
+        ><button id="end" class="danger" hidden>结束会议</button>
+      </footer>
+      <dialog id="deviceDialog">
+        <h2>音视频设备</h2>
+        <div id="deviceOptions"></div>
+        <button id="closeDevices">完成</button>
+      </dialog>
+    </main>
+    <div id="notice" role="alert" hidden></div>
+    <div id="sounds"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

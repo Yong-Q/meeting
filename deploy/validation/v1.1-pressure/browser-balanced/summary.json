@@ -1,0 +1,37 @@
+{
+  "clients": 50,
+  "workers": 5,
+  "commonWindowSeconds": 89.99,
+  "intervalsPerWorker": [
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "stalledClientIntervals": 0,
+  "offlineOrMissingMediaIntervals": 0,
+  "disconnectEvents": 0,
+  "counterResets": 0,
+  "packetsReceived": 7523354,
+  "packetsLost": 0,
+  "lossPercent": 0,
+  "receiverMbps": 147.23,
+  "senderMbps": 28.75,
+  "remoteAudioTracksAtEnd": {
+    "min": 49,
+    "max": 49
+  },
+  "remoteVideoTracksAtEnd": {
+    "min": 2,
+    "max": 6
+  },
+  "decodedFramesPerSecondAllTracksPerClient": {
+    "min": 32.41,
+    "max": 120.34
+  },
+  "encodedFramesPerSecondAllLayersPerClient": {
+    "min": 39.99,
+    "max": 60.02
+  }
+}

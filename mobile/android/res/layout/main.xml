@@ -1,0 +1,17 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="#F5F5EF">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp" android:focusableInTouchMode="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:layout_width="38dp" android:layout_height="38dp" android:src="@drawable/tongxi" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="同席会议" android:textColor="#193B33" android:textStyle="bold" android:textSize="20sp"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40dp" android:text="连接会议服务器" android:textColor="#193B33" android:textSize="29sp" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="使用管理员提供的地址，或粘贴会议邀请链接。" android:textSize="15sp" android:textColor="#52665D"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="24dp" android:background="@drawable/panel" android:padding="18dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="服务器地址或邀请链接" android:labelFor="@+id/address" android:textSize="15sp" android:textColor="#193B33"/>
+            <EditText android:id="@id/address" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:singleLine="true" android:importantForAutofill="no" android:inputType="textUri|textNoSuggestions" android:imeOptions="actionGo" android:textSize="16sp" android:hint="https://meet.example.com"/>
+            <Button android:id="@+id/connect" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="16dp" android:background="@drawable/primary" android:text="打开会议" android:textSize="16sp" android:textColor="#FFFFFF"/>
+            <TextView android:id="@+id/feedback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textSize="14sp" android:textColor="#973E2F" android:accessibilityLiveRegion="polite" android:visibility="gone"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="会议使用手机浏览器的登录状态和音视频权限。内网会议请连接所在单位的 Wi-Fi。" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="#52665D"/>
+    </LinearLayout>
+</ScrollView>

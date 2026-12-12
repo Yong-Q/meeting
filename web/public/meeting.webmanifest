@@ -1,0 +1,9 @@
+{
+  "id": "/", "name": "同席会议", "short_name": "同席会议", "lang": "zh-CN",
+  "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#f5f5ef", "theme_color": "#245249",
+  "icons": [
+    {"src":"/icons/tongxi-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"/icons/tongxi-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

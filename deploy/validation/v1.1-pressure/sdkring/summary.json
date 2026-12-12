@@ -1,0 +1,25 @@
+{
+  "clients": 50,
+  "workers": 5,
+  "nominalSeconds": 90,
+  "commonWindowSeconds": 90.0,
+  "interruptedClientIntervals": 0,
+  "disconnectEvents": 0,
+  "received": 270160,
+  "lost": 0,
+  "lossPercent": 0.0,
+  "receiverMbps": 6.56,
+  "senderMbps": 6.56,
+  "roomParticipantRange": [
+    50,
+    50
+  ],
+  "decodedVideoFpsRange": [
+    10.0,
+    10.0
+  ],
+  "receivedAudioFramesPerClientRange": [
+    900,
+    900
+  ]
+}

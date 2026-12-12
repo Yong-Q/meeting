@@ -1,0 +1,3 @@
+PASS: host sent an addressed invitation and account inbox received it
+PASS: schedule created, invite copied, mobile visitor previewed title/time and saved it after registration
+PASS: host started once, guest joined same scheduled room, host ended for both

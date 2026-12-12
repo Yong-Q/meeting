@@ -1,0 +1,13 @@
+**
+!web/
+!web/**
+!server/
+!server/**
+**/node_modules
+**/.env*
+server/data
+**/dist
+**/.git
+**/.cache
+**/*.log
+**/*test*.js

@@ -1,0 +1,6 @@
+{
+  "name": "meeting-browser-soak",
+  "private": true,
+  "scripts": { "start": "node run.cjs" },
+  "dependencies": { "playwright-core": "1.58.2" }
+}

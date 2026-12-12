@@ -1,0 +1,3 @@
+PASS trusted HTTPS webpage & application health through edge
+PASS WSS JoinResponse advertises authenticated TURN/TLS over port 443
+PASS authorized TURN allocation through TLS SNI and PROXY v2

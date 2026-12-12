@@ -1,0 +1,5 @@
+PASS: desktop and mobile-size Chromium joined; guest fake camera frames and remote audio playing on desktop
+PASS: room chat delivered
+PASS: desktop simulated screen share rendered on mobile-size viewport
+PASS: browser refresh and room re-entry
+PASS: host ended room and guest returned to lobby

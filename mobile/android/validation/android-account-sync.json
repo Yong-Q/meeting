@@ -1,0 +1,1 @@
+{"platform": "Android 8.0 (API 26), x86_64 emulator", "browser": "Firefox 140.0", "scenario": "independent login; read desktop-created ended meeting, matching chat and notes; authenticated attachment fetched via displayed link", "attachment": {"bytes": 65, "sha256": "8893b9833e1f633643b22a7987ccd15d4c1df51cddfff1aa1add015393f40f51", "status": 200}}
