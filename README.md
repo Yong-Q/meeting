@@ -1,54 +1,56 @@
-# 同席会议
+# Tongxi Meeting
 
-同席会议提供 Windows 10/11 x64 客户端和手机入会网页。会议由自己的 Linux 服务器承载，应用不设置会议时长上限。部署后，局域网会议可以在断开互联网时继续使用。
+Tongxi Meeting is a self-hosted video conferencing app with a Windows 10/11 x64 client and mobile access. The app imposes no meeting time limit. Once the Linux server is deployed, participants on the local network can continue meeting without an internet connection.
 
-**安装与下载**　[Windows、Android 和 iOS 发行文件](https://github.com/Yong-Q/meeting/releases/latest) · [Linux 服务部署](deploy/README.md) · [50 人视频会议压测](deploy/validation/v1.1-pressure/README.md)
+[Download for Windows, Android, and iOS](https://github.com/Yong-Q/meeting/releases/latest) · [Deploy on Linux](deploy/README.md) · [50-participant video load test](deploy/validation/v1.1-pressure/README.md)
 
-Windows 使用 x64 安装程序，安卓使用 APK。iOS 提供 Xcode 工程、模拟器应用和需要自行签名的设备 IPA。iPhone 用户也可以直接在 Safari 中将会议服务添加到主屏幕。所有客户端使用同一服务地址和同一账号即可访问各自有权限的数据。
+Windows users can download the x64 installer, and Android users can install the APK. The iOS release includes an Xcode project, an app for the iOS Simulator, and an unsigned IPA for physical devices. You can also add the meeting site to your iPhone home screen from Safari. Use the same server address and account on each device to access the meetings and materials available to you.
 
-## 开第一场会议
+## Start your first meeting
 
-1. 管理员在能被参会者访问的 Linux 主机上部署服务。公网与内网的域名、证书、网络端口和启动命令见 [部署手册](deploy/README.md)。首次构建需要联网下载依赖，断网部署可预先导入镜像。
-2. 在 Windows 上运行随服务端压缩包单独提供的 Tongxi-Meeting-1.0.0-win-x64-Setup.exe，从开始菜单打开「同席会议」。安装包采用当前用户安装，未使用代码签名证书签名。首次打开请输入管理员提供的 HTTPS 会议地址。菜单「会议 → 服务器设置」可更换地址。
-3. 首次使用先注册个人账号并设置密码。主持人登录后输入主题及管理员提供的创建密钥，按需预览设备，点击「创建并进入会议」。在房间内点击「复制邀请链接」。手机和电脑打开链接，使用本人账号入会。
-4. 点「麦克风」「摄像头」控制音视频。电脑可选择共享屏幕或窗口。主持人可以移出成员和结束会议。
+1. Deploy the service on a Linux host that participants can reach. The deployment guide covers domain names, certificates, ports, and startup commands for internet and LAN access. The first build downloads dependencies. For offline deployment, import the container images in advance. [Linux deployment guide](deploy/README.md)
+2. Download the Windows x64 installer from GitHub Releases and run it. The installer installs the app for the current user and is unsigned. Open Tongxi Meeting from the Start menu and enter the HTTPS address provided by your administrator. You can change it later under **Meeting → Server Settings**. [Windows downloads](https://github.com/Yong-Q/meeting/releases/latest)
+3. Register an account and set a password. To host a meeting, sign in, enter a topic and the meeting creation key provided by your administrator, and preview your devices if needed. Select **Create and Join Meeting**, then **Copy Invite Link**. Participants can open the link on a phone or computer and join with their own accounts.
+4. Use the microphone and camera controls to manage your audio and video. On desktop, you can also share an entire screen or a window. The host can remove participants and end the meeting.
 
-## 预约、邀请和会中协作
+## Schedule meetings, invite participants, and collaborate
 
-在大厅选择「预约会议」并填写主题与本地开始时间。保存后可以复制预约链接，或点「邀请参会」输入对方的用户名。受邀人打开链接能预览主题和时间，登录后可加入自己的预约。使用站内邀请时，对方在大厅的「收到的邀请」查看会议。主持人可提前开始或取消预约，其他成员在主持人开始后入会。
+Select **Schedule Meeting** in the lobby and enter a topic and local start time. After saving, copy the invitation link or select **Invite Participants** and enter a username. Recipients can preview the topic and start time from the link, then sign in to join. Invitations sent by username also appear under **Received Invitations** in the lobby. The host can start a scheduled meeting early or cancel it. Other participants can join once the host starts the meeting.
 
-即时会议可以复制链接，也可以由主持人在「成员」中按用户名邀请。入会后用底部按钮开启麦克风、摄像头和桌面共享。需要发言时点「举手」，主持人可以在成员列表中按顺序查看或放下举手。文字问题在「问答」提交，主持人的回复对本场成员可见。
+For an instant meeting, copy the invitation link or invite users by username from the **Participants** panel. Use the meeting toolbar to turn on your microphone or camera or share your screen. Select **Raise Hand** to request the floor. The host can review raised hands in order and lower them from the participant list. Submit written questions in **Q&A**. The host's replies are visible to everyone in the meeting.
 
-「文件」支持上传和下载共享资料，每份文件上限 50 MiB，每场合计 500 MiB。手机可选择设备中的文件，电脑可下载原始内容。文件存储在服务端数据卷，并随卷一起备份。会中共享桌面或窗口由桌面客户端发起，手机可以观看。
+Use **Files** to share or download meeting materials. The limit is 50 MiB per file and 500 MiB per meeting. Phone users can select files from their devices, and participants can download the original files. Shared files are stored in the server's data volume and are included when that volume is backed up. Participants start screen or window sharing from the desktop client. Phone users can view the shared screen.
 
-账号菜单支持改密和退出。忘记密码时联系部署管理员重置，操作见 [账号接口说明](server/API.md)。
+Use the account menu to change your password or sign out. Contact your deployment administrator if you need a password reset. [Account API documentation](server/API.md)
 
-## 在不同设备使用同一账号
+## Use the same account on multiple devices
 
-管理员部署 1.2 服务端后，将同一个 HTTPS 地址提供给 Windows、安卓和 iPhone 用户。局域网地址需能从手机访问，并使用手机信任的证书。每台设备分别登录同一个账号，即可读取同一份预约、邀请和会议资料。不同账号拥有各自的收件箱，已被移出且没有其他有效成员记录的账号无法读取本场资料。
+After deploying version 1.2 of the server, give Windows, Android, and iPhone users the same HTTPS address. The address must be reachable from the phone, and the phone must trust the server's certificate. Sign in with the same account on each device to access the same scheduled meetings, invitations, and materials. Each account has a separate inbox. If a participant is removed and has no other valid membership record for the meeting, that account loses access to its materials.
 
-在大厅打开「我的会议记录」可以查看已参加会议的聊天、已发布笔记、问答和共享文件。会议结束后也能下载原文件。若会议仍在进行，点「在此设备入会」可以在新设备上继续参会。切换设备时请留意同时开启的扬声器和麦克风。
+Open **My Meeting History** in the lobby to see chat messages, published notes, Q&A, and files from meetings you attended. You can download the original files after a meeting ends. If a meeting is still running, select **Join on This Device** to continue on another device. When switching devices, mute the microphone and speakers on the device you are leaving to avoid feedback.
 
-安卓安装移动客户端后输入服务器地址。iPhone 可以在 Safari 打开同一地址，点「分享 → 添加到主屏幕」并选择作为网页 App 打开。使用应用图标启动后，如提示登录，请输入同一账号。[苹果操作说明](https://support.apple.com/zh-cn/guide/iphone/iphea86e5236/27/ios/27)
+On Android, install the app and enter the server address. On iPhone, open the same address in Safari, choose **Share → Add to Home Screen**, and turn on **Open as Web App**. Launch the app from its icon and sign in with the same account if prompted. [Apple's Safari instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27)
 
-## 使用 AI 整理会议
+## Generate meeting notes with AI
 
-主持人在 AI 面板授权读取聊天和笔记、写入纪要草稿。对接程序向选定的模型发送本场文字，生成的内容在主持人审核后发布。示例支持局域网模型和兼容 Chat Completions 的服务。模型由部署方提供。[AI 接口和运行示例](server/API.md)
+The host can grant an integration permission to read chat messages and notes and write draft minutes from the AI panel. The integration sends the meeting text to a model selected by the deployment administrator. The host reviews the generated draft before publishing it. The example works with a model hosted on the local network or a service that implements the Chat Completions API. [AI API and integration example](server/API.md)
 
-## 验证与构建
+## Testing and building
 
-本项目包含 [浏览器联调记录](validation/browser-integration.txt) 和 [媒体压测日志](deploy/validation/local-load.log)。本机使用两套 Chromium 会话、模拟摄像头及麦克风，验证了加入会议、接收媒体、聊天、屏幕共享、刷新后重新入会及主持人结束会议。手机界面使用窄屏窗口验证。
+The local browser integration test used two Chromium sessions with simulated cameras and microphones. It covered joining a meeting, receiving media, chatting, sharing a screen, rejoining after a refresh, and ending the meeting as host. The mobile layout was checked in a narrow browser viewport. A separate media load test ran for about 90 seconds with 50 Chromium participants using simulated devices. [Browser integration results](validation/browser-integration.txt) · [Media load log](deploy/validation/local-load.log) · [50-participant test results](deploy/validation/v1.1-pressure/README.md)
 
-在独立 Linux 构建机安装 Python 3.8+ 和 NSIS 3 后，执行以下命令重建 Windows 安装包。构建器校验 Electron 运行时的 SHA-256，已存在的同名结果会保留，请使用新的发布目录或新的源码副本重新构建。
+To rebuild the Windows installer, install Python 3.8+ and NSIS 3 on a Linux build machine, then run:
 
 ```sh
 python3 desktop/build-windows.py
 ```
 
-服务部署包保留项目目录结构，包含前端、服务端、容器配置和 AI 接口示例。Windows 客户端连接管理员部署的站点，远程会议页面可以随服务端一起更新。
+The builder verifies the Electron runtime's SHA-256 checksum and preserves an existing installer with the same name. Use a new release directory or a fresh copy of the source to rebuild.
 
-## 下载和许可
+The Linux deployment bundle preserves the repository layout and includes the frontend, server, container configuration, and AI integration example. The Windows client connects to the administrator's deployment, so updates to the meeting page can be deployed with the server.
 
-GitHub Releases 提供 Windows、Android、iOS 和 Linux 服务端文件。iOS 设备构建需要 Apple 签名；iPhone 也可以在 Safari 中将服务地址添加到主屏幕。[下载发布版本](https://github.com/Yong-Q/meeting/releases/latest)
+## Downloads and license
 
-同席会议原创代码与资源使用 **PolyForm Noncommercial License 1.0.0**。商业用途请向权利人另行取得授权。[许可证](LICENSE) · [第三方声明](THIRD_PARTY.md)
+GitHub Releases provides files for Windows, Android, iOS, and the Linux server. Installing the IPA on a physical iPhone requires Apple signing. You can also use Safari to add the meeting site to your home screen. [Get the latest release](https://github.com/Yong-Q/meeting/releases/latest)
+
+Tongxi Meeting's original code and assets are available under the **PolyForm Noncommercial License 1.0.0**. Commercial use requires separate permission from the rights holder. [License](LICENSE) · [Third-party notices](THIRD_PARTY.md)
