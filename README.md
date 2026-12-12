@@ -1,5 +1,7 @@
 # Tongxi Meeting
 
+![Illustration of the same Tongxi Meeting video call on a desktop monitor and a smartphone](docs/readme-banner.webp)
+
 Tongxi Meeting is a self-hosted video conferencing app with a Windows 10/11 x64 client and mobile access. The app imposes no meeting time limit. Once the Linux server is deployed, participants on the local network can continue meeting without an internet connection.
 
 [Download for Windows, Android, and iOS](https://github.com/Yong-Q/meeting/releases/latest) · [Deploy on Linux](deploy/README.md) · [50-participant video load test](deploy/validation/v1.1-pressure/README.md)
