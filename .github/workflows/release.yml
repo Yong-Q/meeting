@@ -3,6 +3,8 @@ name: Publish Tongxi Meeting
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['.github/release-version']
   workflow_dispatch:
     inputs:
       tag:
@@ -33,6 +35,9 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/release-version?ref=$GITHUB_SHA" --jq '.content' | base64 -d)
+          fi
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9]+([.-][A-Za-z0-9]+)*)?$ ]] || {
             echo "Expected vMAJOR.MINOR.PATCH with an optional prerelease suffix." >&2
             exit 1
